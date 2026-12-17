@@ -7,11 +7,11 @@ import {
 	modelsFromCache,
 } from "../extensions/models.ts";
 
-// 2026-12-10 sweep: the live free catalogs (keyless chat-verified where the
+// 2026-12-17 sweep: the live free catalogs (keyless chat-verified where the
 // gateway allows probing; OpenCode ids cross-checked against zen /zen/v1/models
 // cost=0 entries).
-const opencode = ["big-pickle", "deepseek-v4.1-flash-free", "flint-v1.1-free", "hy4-flash-free", "iceman-free", "mimo-v2.6-flash-free", "muse-ember-1.1-free", "nemotron-3.5-lightning-free", "nemotron-3.5-super-vl-free", "seaglass-alpha-free", "subq-savant-1.4-free"];
-const kilo = ["kilo-auto/free", "liquid/lfm-3-1.7b:free", "meta/muse-ember-1.1:free", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", "nvidia/nemotron-3-ultra-550b-a55b:free", "nvidia/nemotron-3.5-lightning:free", "nvidia/nemotron-3.5-super-vl:free", "openrouter/free", "particle-ai/particle-1:free", "recursive/flint-v1.1:free", "reflection/beam-contributor", "stealth/glyph-cluster"];
+const opencode = ["big-pickle", "deepseek-v4.1-flash-free", "flint-v1.1-free", "hy4-flash-free", "iceman-free", "mimo-v2.6-flash-free", "muse-ember-1.1-free", "nemotron-3.5-lightning-free", "nemotron-3.5-super-vl-free", "subq-savant-1.4-free"];
+const kilo = ["kilo-auto/free", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", "nvidia/nemotron-3-ultra-550b-a55b:free", "nvidia/nemotron-3.5-lightning:free", "nvidia/nemotron-3.5-super-vl:free", "openrouter/free", "recursive/flint-v1.1:free", "stealth/glyph-cluster", "upstage/solar-mini-4-5-free", "z-ai/glm-5.3:free"];
 test("live catalog ids all register and route to the right upstream", () => {
   const models = modelsFromCache({ fetchedAt: 1, opencode, kilo });
   for (const id of opencode) {
@@ -24,13 +24,16 @@ test("live catalog ids all register and route to the right upstream", () => {
     assert.equal(models.find((model: { id: string }) => model.id === id)?.source, "kilo");
     assert.equal(KILO_MODEL_IDS.has(id), true);
   }
-  assert.equal(new Set([...KNOWN_MODELS, ...KILO_MODELS].map((model: { id: string }) => model.id)).size, 23);
+  assert.equal(new Set([...KNOWN_MODELS, ...KILO_MODELS].map((model: { id: string }) => model.id)).size, 20);
   const swapped = modelsFromCache({ fetchedAt: 1, opencode: kilo, kilo: opencode });
   assert.equal(swapped.length, 1); // Only the existing pinned openrouter/free survives.
 });
 
 test("dead models from every sweep are dropped from the curated lists", () => {
   const gone = [
+    "seaglass-alpha-free", // 2026-12-17: gone from zen /zen/v1/models
+    "liquid/lfm-3-1.7b:free", "meta/muse-ember-1.1:free", "particle-ai/particle-1:free", // 2026-12-17: 404 gone from kilo gateway
+    "reflection/beam-contributor", // 2026-12-17: 401 paid_model_auth_required
     "beam-free", "flint-40b-free", // 2026-12-10: gone from zen /zen/v1/models
     "reflection/beam-free", "baidu/ernie-5.5-flash-preview:free", "recursive/flint-v1.0:free", // 2026-12-10: gone from kilo gateway
     "longcat-2.5-free", "tidepool-alpha-free", // 2026-11-30: gone from zen /zen/v1/models
@@ -61,13 +64,15 @@ test("paid and unadmitted catalog entries stay excluded", () => {
   for (const id of [
     "stealth/claude-opus-4.8", "stealth/claude-sonnet-4.6", "stealth/qwen3.6-plus",
     "muse-wonder-1.0", "jev-1.13-free", "test",
-    "google/gemma-4-31b-it:free", // cataloged free, provider 429 on every 2026-12-10 probe
+    "google/gemma-4-31b-it:free", // isFree=false (paid) as of 2026-12-17
     "scaledown/toolcall:free", // tool-call-only: rejects a request without tools
+    "scaledown/toolcall-fast:free", // tool-call-only, same category
+    "quiverai/arrow-2.5", "subquadratic/subq-savant-1.4", "recursive/flint-v1.1", // zero-priced but 401 paid_model_auth_required (2026-12-17)
   ]) {
     assert.equal(KILO_MODELS.some((m: { id: string }) => m.id === id), false);
   }
   // OpenCode-only ids must not exist in the Kilo list (routing is per id).
-  for (const id of ["seaglass-alpha-free", "big-pickle"]) {
+  for (const id of ["subq-savant-1.4-free", "big-pickle"]) {
     assert.equal(KILO_MODEL_IDS.has(id), false);
   }
 });

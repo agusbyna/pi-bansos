@@ -31,12 +31,11 @@ export interface ModelDef {
 
 // OpenCode Zen free models, synced against the live /zen/v1/models catalog
 // (cost=0 entries) and verified through the inference surface.
-// Sweep 2026-12-10 (0.9.5): added flint-v1.1-free (262K/262K),
-// muse-ember-1.1-free (1M/270K, vision) and subq-savant-1.4-free
-// (4M/4M, vision); dropped beam-free and flint-40b-free (gone from the
-// catalog). deepseek-v4.1-flash-free now advertises 200K/32K upstream.
-// Skipped on purpose: jev-1.13-free (decision output, no tool support) and
-// `test`. muse-spark routing stays in place if a Responses model returns.
+// Sweep 2026-12-17 (0.9.6): dropped seaglass-alpha-free (gone from the
+// catalog); the other 10 zero-cost chat models match the live catalog with
+// unchanged limits. Skipped on purpose: jev-1.13-free (decision output, no
+// tool support) and `test`. muse-spark routing stays in place if a Responses
+// model returns.
 export const KNOWN_MODELS: ModelDef[] = [
 	{
 		id: "big-pickle",
@@ -107,13 +106,6 @@ export const KNOWN_MODELS: ModelDef[] = [
 		input: ["text", "image"],
 	},
 	{
-		id: "seaglass-alpha-free",
-		name: "Seaglass Alpha Free",
-		reasoning: true,
-		contextWindow: 1_048_576,
-		maxTokens: 131_072,
-	},
-	{
 		id: "subq-savant-1.4-free",
 		name: "SubQ Savant 1.4 Free",
 		reasoning: true,
@@ -124,15 +116,16 @@ export const KNOWN_MODELS: ModelDef[] = [
 ];
 
 // KiloCode gateway free models (keyless — https://kilo.ai/docs/gateway).
-// Sweep 2026-12-10 (0.9.5), live catalog `isFree=true` + keyless chat probes:
-// added reflection/beam-contributor (1M/131K), recursive/flint-v1.1:free
-// (262K/235K) and meta/muse-ember-1.1:free (1M/524K, vision); dropped
-// reflection/beam-free, baidu/ernie-5.5-flash-preview:free and
-// recursive/flint-v1.0:free (gone from the gateway). Glyph Cluster now
-// advertises 256K output, Particle 943K, and kilo-auto/free 32K.
-// Skipped on purpose: google/gemma-4-31b-it:free (cataloged free but its
-// provider answered 429 on every 2026-12-10 probe) and
-// scaledown/toolcall:free (tool-call-only: rejects requests without tools).
+// Sweep 2026-12-17 (0.9.6), live catalog `isFree=true` + keyless chat probes:
+// added upstage/solar-mini-4-5-free (524K/131K) and z-ai/glm-5.3:free
+// (1M/943K) — both answered 200 with a tool call; dropped
+// liquid/lfm-3-1.7b:free, meta/muse-ember-1.1:free and
+// particle-ai/particle-1:free (404 gone from the gateway) and
+// reflection/beam-contributor (401 paid_model_auth_required). Zero-priced
+// but paid (401) and excluded: quiverai/arrow-2.5,
+// subquadratic/subq-savant-1.4 and recursive/flint-v1.1 (non-`:free`).
+// scaledown/toolcall{,-fast}:free are tool-call-only and stay out;
+// google/gemma-4-31b-it:free is no longer cataloged free.
 // kilo-auto/{balanced,efficient,frontier,small} are NOT free and stay out;
 // openrouter/free stays pinned so it survives a catalog hiccup.
 export const KILO_MODELS: ModelDef[] = [
@@ -142,23 +135,6 @@ export const KILO_MODELS: ModelDef[] = [
 		reasoning: false,
 		contextWindow: 256_000,
 		maxTokens: 32_768,
-	},
-	{
-		id: "liquid/lfm-3-1.7b:free",
-		name: "LFM 3 1.7B Free",
-		reasoning: true,
-		contextWindow: 262_144,
-		maxTokens: 8_192,
-		thinkingFormat: "openrouter",
-	},
-	{
-		id: "meta/muse-ember-1.1:free",
-		name: "Muse Ember 1.1 Free",
-		reasoning: true,
-		contextWindow: 1_048_576,
-		maxTokens: 524_288,
-		input: ["text", "image"],
-		thinkingFormat: "openrouter",
 	},
 	{
 		id: "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
@@ -203,15 +179,6 @@ export const KILO_MODELS: ModelDef[] = [
 		input: ["text", "image"],
 	},
 	{
-		id: "particle-ai/particle-1:free",
-		name: "Particle 1 Free",
-		reasoning: true,
-		contextWindow: 1_048_576,
-		maxTokens: 943_718,
-		input: ["text", "image"],
-		thinkingFormat: "openrouter",
-	},
-	{
 		id: "recursive/flint-v1.1:free",
 		name: "Flint 1.1 Free (Kilo)",
 		reasoning: true,
@@ -220,19 +187,27 @@ export const KILO_MODELS: ModelDef[] = [
 		thinkingFormat: "openrouter",
 	},
 	{
-		id: "reflection/beam-contributor",
-		name: "Beam 1.0 Contributor",
-		reasoning: true,
-		contextWindow: 1_048_576,
-		maxTokens: 131_072,
-		thinkingFormat: "openrouter",
-	},
-	{
 		id: "stealth/glyph-cluster",
 		name: "Glyph Cluster",
 		reasoning: true,
 		contextWindow: 256_000,
 		maxTokens: 256_000,
+		thinkingFormat: "openrouter",
+	},
+	{
+		id: "upstage/solar-mini-4-5-free",
+		name: "Solar Mini 4.5 Free",
+		reasoning: true,
+		contextWindow: 524_288,
+		maxTokens: 131_072,
+		thinkingFormat: "openrouter",
+	},
+	{
+		id: "z-ai/glm-5.3:free",
+		name: "GLM 5.3 Free",
+		reasoning: true,
+		contextWindow: 1_048_576,
+		maxTokens: 943_718,
 		thinkingFormat: "openrouter",
 	},
 ];

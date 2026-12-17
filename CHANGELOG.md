@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.9.6] - 2026-12-17
+
+### Changed
+- **Model sweep 2026-12-17** — OpenCode Zen (`cost=0` live catalog): dropped `seaglass-alpha-free` (gone from `/zen/v1/models`); the other 10 zero-cost chat models match the live catalog with unchanged limits; `jev-1.13-free` remains a skipped decision model. KiloCode gateway (`isFree=true` + keyless chat/tool probes): added `upstage/solar-mini-4-5-free` (524K/131K) and `z-ai/glm-5.3:free` (1M/943K), both verified `200` including a tool call; dropped `liquid/lfm-3-1.7b:free`, `meta/muse-ember-1.1:free`, and `particle-ai/particle-1:free` (`404` gone from the gateway) and `reflection/beam-contributor` (`401` `paid_model_auth_required`). Zero-priced but paid (`401`) and excluded: `quiverai/arrow-2.5`, `subquadratic/subq-savant-1.4`, `recursive/flint-v1.1`; `google/gemma-4-31b-it:free` is now `isFree=false`. Curated total: 23 → **20** (10 OpenCode + 10 KiloCode); `tests/model-catalog.test.ts` updated.
+
 ## [0.9.5] - unreleased
 
 ### Changed
