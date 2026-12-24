@@ -684,8 +684,7 @@ export function transformOpencodeBody(
 	}
 	// v3 wire (9router #5381): chat completions bind prompt_cache_key to the
 	// session in the JSON body (never as an HTTP header).
-	body.prompt_cache_key = currentOpenCodeSession();
-	if (clientKey) body.prompt_cache_key = currentOpenCodeSession(clientKey);
+	body.prompt_cache_key = currentOpenCodeSession(clientKey ?? "default");
 	ensureChatFingerprintTools(body);
 	ensureEnvFingerprint(body, false);
 	return { body, responsesPath: false };

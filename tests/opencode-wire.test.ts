@@ -80,7 +80,7 @@ test("v3 wire: all four session headers + per-request id + client id (prompt_cac
   const core = readFileSync(new URL("../extensions/core.ts", import.meta.url), "utf8");
   assert.ok(core.includes("ciphers: OPENCODE_CIPHER_LIST"));
   assert.ok(core.includes("TLS_AES_128_GCM_SHA256"));
-  assert.ok(source.includes("body.prompt_cache_key = currentOpenCodeSession()"));
+	assert.ok(source.includes('body.prompt_cache_key = currentOpenCodeSession(clientKey ?? "default")'));
 });
 
 test("gate 1 (9router #5725): isolates sessions per downstream client UA/auth and burns only matching session", () => {

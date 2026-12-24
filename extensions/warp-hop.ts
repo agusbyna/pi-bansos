@@ -750,7 +750,14 @@ export class WarpHopEngine {
 	findBin(name: "wgcf" | "wireproxy"): string | null {
 		const envKey = `WARP_${name.toUpperCase()}_PATH`;
 		const override = process.env[envKey]?.trim();
-		if (override && fs.existsSync(override)) return override;
+		if (override) {
+			try {
+				fs.accessSync(override, fs.constants.X_OK);
+				return override;
+			} catch {}
+			// Non-existent or non-executable override: fall through to the
+			// bundled binary or PATH instead of spawning EACCES.
+		}
 		const ext = process.platform === "win32" ? ".exe" : "";
 		const local = path.join(this.binDir, `${name}${ext}`);
 		if (fs.existsSync(local)) return local;

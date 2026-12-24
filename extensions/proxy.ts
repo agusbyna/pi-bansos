@@ -1010,7 +1010,11 @@ export function releaseSharedProxy(): void {
 			close(released.handle);
 			break;
 		case "starting":
-			released.ready.then(close, () => undefined);
+			released.ready.then((handle) => {
+				// Don't close a server another bind has already superseded.
+				if (proxyState.kind === "listening" && proxyState.handle === handle) return;
+				close(handle);
+			}, () => undefined);
 			break;
 		case "idle":
 		case "failed":
